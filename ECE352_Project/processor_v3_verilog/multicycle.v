@@ -51,6 +51,18 @@ wire	[1:0] R1_in;
 wire	Nwire, Zwire;
 reg		N, Z;
 
+// -------- new registers and wires ----- //
+//control signals for the new datapath
+wire VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn;
+wire [1:0] VoutSel;
+//data signals
+wire [3:0] Mem_in_wire;
+wire [31:0] X1wire, X2wire, X1out, X2out;
+
+
+
+// ---- performance counter ---- //
+
 wire count_en; // enables performance counter
 reg [15:0] curCycleCount; // for performance counter
 // reg [15:0] lastCycleCount; // for performance counter
@@ -101,7 +113,7 @@ FSM		Control(
 
 memory	DataMem(
 	.MemRead(MemRead),.wren(MemWrite),.clock(clock),
-	.address(AddrWire),.data(R1wire),.q(MEMwire)
+	.address(AddrWire),.data(Mem_in_wire),.q(MEMwire)
 );
 
 ALU		ALU(
@@ -114,6 +126,13 @@ RF		RF_block(
 	.dataw(RegWire),.reg1(R1_in),.reg2(IR[5:4]),
 	.regw(R1_in),.data1(RFout1wire),.data2(RFout2wire),
 	.r0(reg0),.r1(reg1),.r2(reg2),.r3(reg3)
+);
+
+VRF		VRF_block(
+	.clock(clock),.reset(reset),.VRFWrite(VRFWrite),
+	.vdataw(RegWire),.vreg1(R1_in),.vreg2(IR[5:4]),
+	.vregw(R1_in),.vdata1(RFout1wire),.vdata2(RFout2wire),
+	.vr0(reg0),.vr1(reg1),.vr2(reg2),.vr3(reg3)
 );
 
 register_8bit	IR_reg(

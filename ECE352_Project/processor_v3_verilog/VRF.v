@@ -19,7 +19,7 @@
 //
 // Output(s):		1. vdata1:	data output of the register (input)reg1
 //					2. vdata2:	data output of the register (input)reg2
-//					3. v0-v3:	data stored by vregister0 to vregister3
+//					3. vr0-vr3:	data stored by vregister0 to vregister3
 //
 // ---------------------------------------------------------------------
 
@@ -65,17 +65,17 @@ end
 always @(posedge clock or posedge reset)
 begin
 	if (reset) begin
-		v0 = 0;
-		v1 = 0;
-		v2 = 0;
-		v3 = 0;
+		v0 <= 0;
+		v1 <= 0;
+		v2 <= 0;
+		v3 <= 0;
 	end	else begin
 		if (VRFWrite) begin
 			case (vregw)
-				0: v0 = vdataw;
-				1: v1 = vdataw;
-				2: v2 = vdataw;
-				3: v3 = vdataw;
+				0: v0 <= vdataw;
+				1: v1 <= vdataw;
+				2: v2 <= vdataw;
+				3: v3 <= vdataw;
 			endcase
 		end
 	end
