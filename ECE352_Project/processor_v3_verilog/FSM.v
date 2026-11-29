@@ -24,7 +24,8 @@ N, Z,
 PCwrite, AddrSel, MemRead,
 MemWrite, IRload, R1Sel, MDRload,
 R1R2Load, ALU1, ALU2, ALUop,
-ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
+ALUOutWrite, RFWrite, RegIn, FlagWrite,//, state
+R1Ld, R2Ld, R2Sel  // for R2 modifications
 );
 	input	[7:0] instr;
 	input	N, Z;
@@ -34,11 +35,13 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 	output	[2:0] ALU2, ALUop;
 	output reg count_en; // enables performance counter
 	//output	[3:0] state;
+	output R1Ld, R2Ld, R2Sel; // for R2 modifications
 	
 	reg [4:0]	state;
 	reg	PCwrite, AddrSel, MemRead, MemWrite, IRload, R1Sel, MDRload;
 	reg	R1R2Load, ALU1, ALUOutWrite, RFWrite, RegIn, FlagWrite;
 	reg	[2:0] ALU2, ALUop;
+	reg R1Ld, R2Ld, R2Sel; // for R2 modifications
 	
 	
 	// state constants (note: asn = add/sub/nand, asnsh = add/sub/nand/shift)
@@ -104,6 +107,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b000;
 					ALUop = 3'b000;
@@ -122,6 +128,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b001;
 					ALUop = 3'b000;
@@ -140,6 +149,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 1;
+					R1Ld = 1;
+					R2Ld = 1;
+					R2Sel = 0; // Load data into both R1 and R2
 					ALU1 = 0;
 					ALU2 = 3'b000;
 					ALUop = 3'b000;
@@ -164,6 +176,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 								R1Sel = 0;
 								MDRload = 0;
 								R1R2Load = 0;
+								R1Ld = 0;
+								R2Ld = 0;
+								R2Sel = 0;
 								ALU1 = 1;
 								ALU2 = 3'b000;
 								ALUop = 3'b000;
@@ -183,6 +198,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 								R1Sel = 0;
 								MDRload = 0;
 								R1R2Load = 0;
+								R1Ld = 0;
+								R2Ld = 0;
+								R2Sel = 0;
 								ALU1 = 1;
 								ALU2 = 3'b000;
 								ALUop = 3'b001;
@@ -202,6 +220,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 								R1Sel = 0;
 								MDRload = 0;
 								R1R2Load = 0;
+								R1Ld = 0;
+								R2Ld = 0;
+								R2Sel = 0;
 								ALU1 = 1;
 								ALU2 = 3'b000;
 								ALUop = 3'b011;
@@ -221,6 +242,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b000;
 					ALUop = 3'b000;
@@ -239,6 +263,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 1;
 					ALU2 = 3'b100;
 					ALUop = 3'b100;
@@ -257,6 +284,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 1;
 					MDRload = 0;
 					R1R2Load = 1;
+					R1Ld = 1; // Load R1 for ORI c3
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b000;
 					ALUop = 3'b000;
@@ -275,6 +305,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 1;
 					ALU2 = 3'b011;
 					ALUop = 3'b010;
@@ -293,6 +326,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 1;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b000;
 					ALUop = 3'b000;
@@ -311,6 +347,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 1;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b000;
 					ALUop = 3'b000;
@@ -329,6 +368,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b000;
 					ALUop = 3'b000;
@@ -347,6 +389,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b000;
 					ALUop = 3'b000;
@@ -365,6 +410,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b010;
 					ALUop = 3'b000;
@@ -383,6 +431,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b010;
 					ALUop = 3'b000;
@@ -401,6 +452,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b010;
 					ALUop = 3'b000;
@@ -419,6 +473,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b000;
 					ALUop = 3'b000;
@@ -438,6 +495,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b000;
 					ALUop = 3'b000;
@@ -456,6 +516,9 @@ ALUOutWrite, RFWrite, RegIn, FlagWrite//, state
 					R1Sel = 0;
 					MDRload = 0;
 					R1R2Load = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					R2Sel = 0;
 					ALU1 = 0;
 					ALU2 = 3'b000;
 					ALUop = 3'b000;

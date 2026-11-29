@@ -110,7 +110,8 @@ FSM		Control(
 	.PCwrite(PCWrite),.AddrSel(AddrSel),.MemRead(MemRead),.MemWrite(MemWrite),
 	.IRload(IRLoad),.R1Sel(R1Sel),.MDRload(MDRLoad),.R1R2Load(R1R2Load),
 	.ALU1(ALU1),.ALUOutWrite(ALUOutWrite),.RFWrite(RFWrite),.RegIn(RegIn),
-	.FlagWrite(FlagWrite),.ALU2(ALU2),.ALUop(ALUOp), .count_en(count_en)
+	.FlagWrite(FlagWrite),.ALU2(ALU2),.ALUop(ALUOp), .count_en(count_en),
+	.R1Ld(R1Ld), .R2Ld(R2Ld), .R2Sel(R2Sel) // R2 implementation changes
 );
 
 memory	DataMem(
