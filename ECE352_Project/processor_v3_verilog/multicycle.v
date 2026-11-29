@@ -54,10 +54,12 @@ reg		N, Z;
 // -------- new registers and wires ----- //
 //control signals for the new datapath
 wire VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn;
+wire R2Sel, R1Ld, R2Ld; // Keep R1R2Load but it's now useless
 wire [1:0] VoutSel;
 //data signals
 wire [3:0] Mem_in_wire;
 wire [31:0] X1wire, X2wire, X1out, X2out;
+wire [7:0] R2in, R2addout;
 
 
 
@@ -121,6 +123,11 @@ ALU		ALU(
 	.ALUOp(ALUOp),.N(Nwire),.Z(Zwire)
 );
 
+ALU		R2Adder( // Add 1 to R2
+	.in1(R2wire),.in2(constant[7:0]),.out(R2addout),
+	.ALUOp(3'b000),.N(),.Z()
+);
+
 RF		RF_block(
 	.clock(clock),.reset(reset),.RFWrite(RFWrite),
 	.dataw(RegWire),.reg1(R1_in),.reg2(IR[5:4]),
@@ -151,13 +158,13 @@ register_8bit	PC(
 );
 
 register_8bit	R1(
-	.clock(clock),.aclr(reset),.enable(R1R2Load),
+	.clock(clock),.aclr(reset),.enable(R1Ld), // changed from R1R2Load
 	.data(RFout1wire),.q(R1wire)
 );
 
 register_8bit	R2(
-	.clock(clock),.aclr(reset),.enable(R1R2Load),
-	.data(RFout2wire),.q(R2wire)
+	.clock(clock),.aclr(reset),.enable(R2Ld), // changed from R1R2Load
+	.data(R2in),.q(R2wire)
 );
 
 register_8bit	ALUOut_reg(
@@ -178,6 +185,11 @@ mux2to1_8bit 		AddrSel_mux(
 mux2to1_8bit 		RegMux(
 	.data0x(ALUOut),.data1x(MDRwire),
 	.sel(RegIn),.result(RegWire)
+);
+
+mux2to1_8bit 		R2Sel_mux( // selects between data2 and R2 + 1
+	.data0x(RFout2wire),.data1x(R2addout), 
+	.sel(R2Sel),.result(R2in)
 );
 
 mux2to1_8bit 		ALU1_mux(
