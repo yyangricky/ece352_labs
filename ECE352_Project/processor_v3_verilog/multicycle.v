@@ -52,16 +52,20 @@ wire	Nwire, Zwire;
 reg		N, Z;
 
 // -------- new registers and wires ----- //
-//control signals for the new datapath
+// control signals for the new datapath
 wire R2Sel, R1Ld, R2Ld; // Keep R1R2Load but it's now useless
+wire IR1Load, IR2Load; // keep IRLoad but it's now useless
 wire VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel;
-//data signals
+wire [2:0] VALUOp; // Opcodes for the ALUs in the vector datapath
+
+// data signals
 wire [3:0] Mem_in_wire;
 wire [31:0] X1wire, X2wire, X1out, X2out;
 wire [7:0] R2in, R2addout;
 wire [7:0] ALU0out, ALU1out, ALU2out, ALU3out, T0wire, T1wire, T2wire, T3wire, T0out, T1out, T2out, T3out;
 wire [31:0] vdataw_in = {T0out, T1out, T2out, T3out};
 wire [31:0] vreg0, vreg1, vreg2, vreg3;
+wire [7:0] IR1, IR2; // keep IR but it's now useless
 
 
 // ---- performance counter ---- //
@@ -107,12 +111,16 @@ assign HEX7 = 7'b1111111;
 */
 
 FSM		Control(
-	.reset(reset),.clock(clock),.N(N),.Z(Z),.instr(IR[7:0]),
+	.reset(reset),.clock(clock),.N(N),.Z(Z),.instr(IR1[7:0]),
 	.PCwrite(PCWrite),.AddrSel(AddrSel),.MemRead(MemRead),.MemWrite(MemWrite),
 	.IRload(IRLoad),.R1Sel(R1Sel),.MDRload(MDRLoad),.R1R2Load(R1R2Load),
 	.ALU1(ALU1),.ALUOutWrite(ALUOutWrite),.RFWrite(RFWrite),.RegIn(RegIn),
 	.FlagWrite(FlagWrite),.ALU2(ALU2),.ALUop(ALUOp), .count_en(count_en),
-	.R1Ld(R1Ld), .R2Ld(R2Ld), .R2Sel(R2Sel) // R2 implementation changes
+	.R1Ld(R1Ld), .R2Ld(R2Ld), .R2Sel(R2Sel), // R2 implementation changes
+	.IR1Load(IR1Load), .IR2Load(IR2Load), // IR implementation changes
+	.VRFWrite(VRFWrite), .X1Load(X1Load), .X2Load(X2Load),
+	.T0Ld(T0Ld), .T1Ld(T1Ld), .T2Ld(T2Ld), .T3Ld(T3Ld), .MemIn(MemIn), .VoutSel(VoutSel),
+	.VALUOp(VALUOp[2:0]) // Vector extension control signals
 );
 
 memory	DataMem(
@@ -132,15 +140,16 @@ ALU		R2Adder( // Add 1 to R2
 
 RF		RF_block(
 	.clock(clock),.reset(reset),.RFWrite(RFWrite),
-	.dataw(RegWire),.reg1(R1_in),.reg2(IR[5:4]),
+	.dataw(RegWire),.reg1(R1_in),.reg2(IR1[5:4]),
 	.regw(R1_in),.data1(RFout1wire),.data2(RFout2wire),
 	.r0(reg0),.r1(reg1),.r2(reg2),.r3(reg3)
 );
-//new compnents start
+
+// new components start
 VRF		VRF_block(
 	.clock(clock),.reset(reset),.VRFWrite(VRFWrite),
-	.vdataw(vdataw_in),.vreg1(IR[7:6]),.vreg2(IR[5:4]),
-	.vregw(IR[7:6]),.vdata1(X1wire),.vdata2(X2wire),
+	.vdataw(vdataw_in),.vreg1(IR2[7:4]),.vreg2(IR2[3:0]),
+	.vregw(IR2[7:4]),.vdata1(X1wire),.vdata2(X2wire),
 	.vr0(vreg0),.vr1(vreg1),.vr2(vreg2),.vr3(vreg3)
 );
 
@@ -156,22 +165,22 @@ register_32bit	X2(
 
 ALU		ALU0(
 	.in1(X1out[7:0]),.in2(X2out[7:0]),.out(ALU0out),
-	.ALUOp(3'b000),.N(),.Z()
+	.ALUOp(VALUOp),.N(),.Z() // Use VALUOp so we can choose between ADD and MUL
 );
 
 ALU		ALU1(
 	.in1(X1out[15:8]),.in2(X2out[15:8]),.out(ALU1out),
-	.ALUOp(3'b000),.N(),.Z()
+	.ALUOp(VALUOp),.N(),.Z()
 );
 
 ALU		ALU2(
 	.in1(X1out[23:16]),.in2(X2out[23:16]),.out(ALU2out),
-	.ALUOp(3'b000),.N(),.Z()
+	.ALUOp(VALUOp),.N(),.Z()
 );
 
 ALU		ALU3(
 	.in1(X1out[31:24]),.in2(X2out[31:24]),.out(ALU3out),
-	.ALUOp(3'b000),.N(),.Z()
+	.ALUOp(VALUOp),.N(),.Z()
 );
 
 mux2to1_8bit		MUX_T0(
@@ -215,9 +224,14 @@ mux5to1_8bit		MUX_MEM_IN(
 	.sel(MemIn),.result(Mem_in_wire)
 );
 
-register_8bit	IR_reg(
-	.clock(clock),.aclr(reset),.enable(IRLoad),
-	.data(MEMwire),.q(IR)
+register_8bit	IR1_reg(
+	.clock(clock),.aclr(reset),.enable(IR1Load),
+	.data(MEMwire),.q(IR1)
+);
+
+register_8bit	IR2_reg(
+	.clock(clock),.aclr(reset),.enable(IR2Load),
+	.data(MEMwire),.q(IR2)
 );
 
 register_8bit	MDR_reg(
@@ -246,7 +260,7 @@ register_8bit	ALUOut_reg(
 );
 
 mux2to1_2bit		R1Sel_mux(
-	.data0x(IR[7:6]),.data1x(constant[1:0]),
+	.data0x(IR1[7:6]),.data1x(constant[1:0]),
 	.sel(R1Sel),.result(R1_in)
 );
 
@@ -275,9 +289,9 @@ mux5to1_8bit 		ALU2_mux(
 	.data3x(ZE5wire),.data4x(ZE3wire),.sel(ALU2),.result(ALU2wire)
 );
 
-sExtend		SE4(.in(IR[7:4]),.out(SE4wire));
-zExtend		ZE3(.in(IR[5:3]),.out(ZE3wire));
-zExtend		ZE5(.in(IR[7:3]),.out(ZE5wire));
+sExtend		SE4(.in(IR1[7:4]),.out(SE4wire));
+zExtend		ZE3(.in(IR1[5:3]),.out(ZE3wire));
+zExtend		ZE5(.in(IR1[7:3]),.out(ZE5wire));
 // define parameter for the data size to be extended
 defparam	SE4.n = 4;
 defparam	ZE3.n = 3;
@@ -314,7 +328,7 @@ begin
       LEDR[6] = AddrSel;
       LEDR[5] = MemRead;
       LEDR[4] = MemWrite;
-      LEDR[3] = IRLoad;
+      LEDR[3] = IR1Load;
       LEDR[2] = R1Sel;
       LEDR[1] = MDRLoad;
       LEDR[0] = R1R2Load;
