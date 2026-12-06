@@ -55,8 +55,8 @@ reg		N, Z;
 // control signals for the new datapath
 wire R2Sel, R1Ld, R2Ld; // Keep R1R2Load but it's now useless
 wire IR1Load, IR2Load; // keep IRLoad but it's now useless
-wire VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel;
-wire [2:0] VALUOp; // Opcodes for the ALUs in the vector datapath
+wire VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, VoutSel;
+wire [2:0] MemIn, VALUOp; // Selecting the memory input, and Opcodes for the ALUs in the vector datapath
 
 // data signals
 wire [3:0] Mem_in_wire;
@@ -120,7 +120,7 @@ FSM		Control(
 	.IR1Load(IR1Load), .IR2Load(IR2Load), // IR implementation changes
 	.VRFWrite(VRFWrite), .X1Load(X1Load), .X2Load(X2Load),
 	.T0Ld(T0Ld), .T1Ld(T1Ld), .T2Ld(T2Ld), .T3Ld(T3Ld), .MemIn(MemIn), .VoutSel(VoutSel),
-	.VALUOp(VALUOp[2:0]) // Vector extension control signals
+	.VALUOp(VALUOp) // Vector extension control signals
 );
 
 memory	DataMem(
