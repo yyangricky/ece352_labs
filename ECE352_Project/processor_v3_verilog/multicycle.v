@@ -146,6 +146,7 @@ RF		RF_block(
 );
 
 // new components start
+// Memory is Big Endian (LSB -> MSB) while VRF, X1, X2, T0-T4 are indexed as if Little Endian (MSB -> LSB)
 VRF		VRF_block(
 	.clock(clock),.reset(reset),.VRFWrite(VRFWrite),
 	.vdataw(vdataw_in),.vreg1(IR2[7:4]),.vreg2(IR2[3:0]),
@@ -223,7 +224,7 @@ register_8bit	T3(
 );
 
 mux5to1_8bit		MUX_MEM_IN(
-	.data0x(X1out[7:0]),.data1x(X1out[15:8]),.data2x(X1out[23:16]),.data3x(X1out[31:24]),.data4x(R1wire),
+	.data0x(X1out[31:24]),.data1x(X1out[23:16]),.data2x(X1out[15:8]),.data3x(X1out[7:0]),.data4x(R1wire), // must match endianness with X1: X1out[31:24] is MSB
 	.sel(MemIn),.result(Mem_in_wire)
 );
 
