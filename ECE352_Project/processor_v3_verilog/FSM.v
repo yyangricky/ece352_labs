@@ -1080,7 +1080,7 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					T2Ld = 0;
 					T3Ld = 0;
 					VoutSel = 0; 
-					MemIn = 3'b011; // Store first byte of X1 to memory
+					MemIn = 3'b011; // Store fourth byte of X1 to memory; This is the first byte of the register due to endianness
 					VALUOp = 3'b000;
 				end
 
@@ -1116,7 +1116,7 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					T2Ld = 0;
 					T3Ld = 0;
 					VoutSel = 0; 
-					MemIn = 3'b010; // Store second byte of X1 to memory
+					MemIn = 3'b010; // Store third byte of X1 to memory; This is the second byte of the register due to endianness
 					VALUOp = 3'b000;
 				end
 
@@ -1152,7 +1152,7 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					T2Ld = 0;
 					T3Ld = 0;
 					VoutSel = 0; 
-					MemIn = 3'b001; // Store third byte of X1 to memory
+					MemIn = 3'b001; // Store second byte of X1 to memory; This is the third byte of the register due to endianness
 					VALUOp = 3'b000;
 				end
 
@@ -1188,7 +1188,7 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					T2Ld = 0;
 					T3Ld = 0;
 					VoutSel = 0; 
-					MemIn = 3'b000; // Store fourth byte of X1 to memory
+					MemIn = 3'b000; // Store first byte of X1 to memory; This is the fourth byte of the register due to endianness
 					VALUOp = 3'b000;
 				end
 			

@@ -64,7 +64,7 @@ wire [31:0] X1wire, X2wire, X1out, X2out;
 wire [7:0] R2in, R2addout;
 wire [7:0] ALU0out, ALU1out, ALU2out, ALU3out, T0wire, T1wire, T2wire, T3wire, T0out, T1out, T2out, T3out;
 wire [31:0] vdataw_in = {T0out, T1out, T2out, T3out};
-wire [31:0] vreg0, vreg1, vreg2, vreg3;
+wire [31:0] vreg0, vreg1, vreg2, vreg3, vreg4, vreg5, vreg6, vreg7, vreg8, vreg9, vreg10, vreg11, vreg12, vreg13, vreg14, vreg15; // Debug channels for vector registers
 wire [7:0] IR1, IR2; // keep IR but it's now useless
 
 
@@ -150,7 +150,10 @@ VRF		VRF_block(
 	.clock(clock),.reset(reset),.VRFWrite(VRFWrite),
 	.vdataw(vdataw_in),.vreg1(IR2[7:4]),.vreg2(IR2[3:0]),
 	.vregw(IR2[7:4]),.vdata1(X1wire),.vdata2(X2wire),
-	.vr0(vreg0),.vr1(vreg1),.vr2(vreg2),.vr3(vreg3)
+	.vr0(vreg0),.vr1(vreg1),.vr2(vreg2),.vr3(vreg3),
+	.vr4(vreg4),.vr5(vreg5),.vr6(vreg6),.vr7(vreg7),
+	.vr8(vreg8),.vr9(vreg9),.vr10(vreg10),.vr11(vreg11),
+	.vr12(vreg12),.vr13(vreg13),.vr14(vreg14),.vr15(vreg15)
 );
 
 register_32bit	X1(
