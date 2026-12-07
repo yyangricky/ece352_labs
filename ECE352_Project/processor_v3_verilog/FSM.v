@@ -91,7 +91,7 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 								end
 
 								else if( instr == 8'b00000001 ) state = c3_stop;
-								else if( instr == 8'b00000000 ) state = c3_nop;
+								else if( instr == 8'b10000001 ) state = c3_nop;
 								else state = 0;
 							end
 				c3_asn:		state = c4_asnsh;	// cycle 3: ADD SUB NAND
@@ -1080,7 +1080,7 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					T2Ld = 0;
 					T3Ld = 0;
 					VoutSel = 0; 
-					MemIn = 3'b000; // Store first byte of X1 to memory
+					MemIn = 3'b011; // Store first byte of X1 to memory
 					VALUOp = 3'b000;
 				end
 
@@ -1116,7 +1116,7 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					T2Ld = 0;
 					T3Ld = 0;
 					VoutSel = 0; 
-					MemIn = 3'b001; // Store second byte of X1 to memory
+					MemIn = 3'b010; // Store second byte of X1 to memory
 					VALUOp = 3'b000;
 				end
 
@@ -1152,7 +1152,7 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					T2Ld = 0;
 					T3Ld = 0;
 					VoutSel = 0; 
-					MemIn = 3'b010; // Store third byte of X1 to memory
+					MemIn = 3'b001; // Store third byte of X1 to memory
 					VALUOp = 3'b000;
 				end
 
@@ -1188,11 +1188,11 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					T2Ld = 0;
 					T3Ld = 0;
 					VoutSel = 0; 
-					MemIn = 3'b011; // Store fourth byte of X1 to memory
+					MemIn = 3'b000; // Store fourth byte of X1 to memory
 					VALUOp = 3'b000;
 				end
 			
-			c3_vadmul:
+			c3_vaddmul:
 				begin
 					PCwrite = 0;
 					AddrSel = 0; 
@@ -1228,7 +1228,7 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					VALUOp = 3'b001; 
 				end
 
-			c4_vadmul:
+			c4_vaddmul:
 				begin
 					PCwrite = 0;
 					AddrSel = 0; 
@@ -1261,10 +1261,10 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					T3Ld = 1; 
 					VoutSel = 0; // Select ALU output to be written to VRF
 					MemIn = 3'b100; // Not used for VADDMUL
-					VALUOp = ?(instr[7:4] == 1000) 0 : 2; 
+					VALUOp = (instr[7:4] == 4'b1000)? 0 : 5; 
 				end
 
-			c5_vadmul:
+			c5_vaddmul:
 				begin
 					PCwrite = 0;
 					AddrSel = 0; 
@@ -1315,7 +1315,7 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					ALUop = 3'b000; 
 					ALUOutWrite = 0; 
 					RFWrite = 1; // Write to RF
-					RegIn = 0;
+					RegIn = 1; //This selects MDR as the input of dataw
 					FlagWrite = 0;
 
 					// New Signals

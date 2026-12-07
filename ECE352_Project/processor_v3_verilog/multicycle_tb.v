@@ -36,4 +36,6 @@ module multicycle_tb;
 	assign	KEY[1] = clock;
 	assign	KEY[0] =  ~reset; // KEY is active high
 
+	// assign SW[2] = 1; // toggle on HEX display
+
 endmodule

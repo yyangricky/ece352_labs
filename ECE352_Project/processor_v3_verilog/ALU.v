@@ -51,7 +51,9 @@ begin
 			tmp_out = in1 << in2[1:0];
 		else
 			tmp_out = in1 >> in2[1:0];
-	end	else begin
+	end	else if (ALUOp == 5) begin
+		tmp_out = in1 * in2; // added for VMUL
+	end else begin
 		tmp_out = 0;
 	end
 end

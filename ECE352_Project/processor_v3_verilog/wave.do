@@ -21,6 +21,34 @@ add wave -noupdate /multicycle_tb/HEX4
 add wave -noupdate /multicycle_tb/HEX5
 add wave -noupdate /multicycle_tb/HEX6
 add wave -noupdate /multicycle_tb/HEX7
+
+# Week 1 debugging
+add wave -noupdate /multicycle_tb/DUT/Control/instr
+add wave -noupdate /multicycle_tb/DUT/Control/state
+add wave -noupdate /multicycle_tb/DUT/Control/count_en
+add wave -noupdate /multicycle_tb/DUT/RF_block/k0
+add wave -noupdate /multicycle_tb/DUT/RF_block/k1
+add wave -noupdate /multicycle_tb/DUT/RF_block/k2
+add wave -noupdate /multicycle_tb/DUT/RF_block/k3
+add wave -noupdate /multicycle_tb/DUT/curCycleCount
+
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr0
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr1
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr2
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr3
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr4
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr5
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr6
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr7
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr8
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr9
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr10
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr11
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr12
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr13
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr14
+add wave -noupdate /multicycle_tb/DUT/VRF_block/vr15
+
 TreeUpdate [SetDefaultTree]
 WaveRestoreCursors {{Cursor 1} {2500 ns} 0}
 configure wave -namecolwidth 227

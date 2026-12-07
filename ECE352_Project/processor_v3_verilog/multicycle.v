@@ -59,7 +59,7 @@ wire VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, VoutSel;
 wire [2:0] MemIn, VALUOp; // Selecting the memory input, and Opcodes for the ALUs in the vector datapath
 
 // data signals
-wire [3:0] Mem_in_wire;
+wire [7:0] Mem_in_wire;
 wire [31:0] X1wire, X2wire, X1out, X2out;
 wire [7:0] R2in, R2addout;
 wire [7:0] ALU0out, ALU1out, ALU2out, ALU3out, T0wire, T1wire, T2wire, T3wire, T0out, T1out, T2out, T3out;
@@ -163,23 +163,23 @@ register_32bit	X2(
 	.data(X2wire),.q(X2out)
 );
 
-ALU		ALU0(
-	.in1(X1out[7:0]),.in2(X2out[7:0]),.out(ALU0out),
+ALU		ALUV0(
+	.in1(X1out[31:24]),.in2(X2out[31:24]),.out(ALU0out),
 	.ALUOp(VALUOp),.N(),.Z() // Use VALUOp so we can choose between ADD and MUL
 );
 
-ALU		ALU1(
-	.in1(X1out[15:8]),.in2(X2out[15:8]),.out(ALU1out),
+ALU		ALUV1(
+	.in1(X1out[23:16]),.in2(X2out[23:16]),.out(ALU1out),
 	.ALUOp(VALUOp),.N(),.Z()
 );
 
-ALU		ALU2(
-	.in1(X1out[23:16]),.in2(X2out[23:16]),.out(ALU2out),
+ALU		ALUV2(
+	.in1(X1out[15:8]),.in2(X2out[15:8]),.out(ALU2out),
 	.ALUOp(VALUOp),.N(),.Z()
 );
 
-ALU		ALU3(
-	.in1(X1out[31:24]),.in2(X2out[31:24]),.out(ALU3out),
+ALU		ALUV3(
+	.in1(X1out[7:0]),.in2(X2out[7:0]),.out(ALU3out),
 	.ALUOp(VALUOp),.N(),.Z()
 );
 

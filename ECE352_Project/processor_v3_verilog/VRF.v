@@ -27,7 +27,7 @@ module VRF
 (
 clock, vreg1, vreg2, vregw,
 vdataw, VRFWrite, vdata1, vdata2,
-vr0, vr1, vr2, vr3, reset
+vr0, vr1, vr2, vr3, vr4, vr5, vr6, vr7, vr8, vr9, vr10, vr11, vr12, vr13, vr14, vr15, reset
 );
 
 // ------------------------ PORT declaration ------------------------ //
