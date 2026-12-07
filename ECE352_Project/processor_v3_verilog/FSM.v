@@ -59,7 +59,7 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					c4_ori = 7, c5_ori = 8, c3_load = 9, c4_load = 10,
 					c3_store = 11, c3_bpz = 12, c3_bz = 13, c3_bnz = 14, c3_stop = 15, c3_nop = 16,
 					c3_vload = 17, c4_vload = 18, c5_vload = 19, c6_vload = 20, c7_vload = 21,
-					c3_vstore = 22, c4_vstore = 23, c5_vstore = 24, c6_vstore = 25, c7_vstore = 26;
+					c3_vstore = 22, c4_vstore = 23, c5_vstore = 24, c6_vstore = 25, c7_vstore = 26, c3_movi = 27, c3_vaddmul = 28, c4_vaddmul = 29, c5_vaddmul = 30;
 					// remember to add to for VADD VMUL MOVI
 	
 	// determines the next state based upon the current state; supports
@@ -110,8 +110,10 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 				c3_stop:	state = c3_stop;	// cycle 3: STOP
 				c3_nop:		state = c1;			// cycle 3: NOP
 
-				c3_movi: // fill in
-				c3_vaddmul: // fill in
+				c3_movi: state = c1;
+				c3_vaddmul: state = c4_vaddmul;
+				c4_vaddmul: state = c5_vaddmul;
+				c5_vaddmul: state = c1;
 
 				c3_vload: state = c4_vload; // cycle 3: VLOAD
 				c4_vload: state = c5_vload; // cycle 4: VLOAD
@@ -252,6 +254,13 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					end else if (instr[5:0] == 6'b001110) begin // MOVI
 					// consider using MDR to get Imm8 from Mem which is the second byte of the instruction
 					// Also remember to increment PC and use AddrSel = 1
+						MemRead = 1;
+						MDRload = 1;
+						PCwrite = 1; // Increment PC since we have 2 byte instruction
+						AddrSel = 1; // PC points to Byte 2 of Instruction for Vector
+						ALU1 = 0;
+						ALU2 = 3'b001;
+						ALUop = 3'b000; // ADD
 					end	
 
 				end
@@ -1181,6 +1190,150 @@ VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, MemIn, VoutSel, VALUOp // for 
 					VoutSel = 0; 
 					MemIn = 3'b011; // Store fourth byte of X1 to memory
 					VALUOp = 3'b000;
+				end
+			
+			c3_vadmul:
+				begin
+					PCwrite = 0;
+					AddrSel = 0; 
+					MemRead = 0; 
+					MemWrite = 0;
+					IRload = 0;
+					R1Sel = 0;
+					MDRload = 0;
+					R1R2Load = 0;
+					ALU1 = 0;
+					ALU2 = 3'b000;
+					ALUop = 3'b000;
+					ALUOutWrite = 0;
+					RFWrite = 0;
+					RegIn = 0;
+					FlagWrite = 0;
+
+					// New Signals
+					R1Ld = 0;
+					R2Ld = 0; 
+					IR1Load = 0;
+					IR2Load = 0;
+					R2Sel = 0; 
+					VRFWrite = 0;
+					X1Load = 1; 
+					X2Load = 1; 
+					T0Ld = 0; 
+					T1Ld = 0; 
+					T2Ld = 0; 
+					T3Ld = 0; 
+					VoutSel = 0; // Select ALU output to be written to VRF
+					MemIn = 3'b100; // Not used for VADDMUL
+					VALUOp = 3'b001; 
+				end
+
+			c4_vadmul:
+				begin
+					PCwrite = 0;
+					AddrSel = 0; 
+					MemRead = 0; 
+					MemWrite = 0;
+					IRload = 0;
+					R1Sel = 0;
+					MDRload = 0;
+					R1R2Load = 0;
+					ALU1 = 0;
+					ALU2 = 3'b000;
+					ALUop = 3'b000;
+					ALUOutWrite = 0;
+					RFWrite = 0;
+					RegIn = 0;
+					FlagWrite = 0;
+
+					// New Signals
+					R1Ld = 0;
+					R2Ld = 0; 
+					IR1Load = 0;
+					IR2Load = 0;
+					R2Sel = 0; 
+					VRFWrite = 0;
+					X1Load = 0; 
+					X2Load = 0; 
+					T0Ld = 1; 
+					T1Ld = 1; 
+					T2Ld = 1; 
+					T3Ld = 1; 
+					VoutSel = 0; // Select ALU output to be written to VRF
+					MemIn = 3'b100; // Not used for VADDMUL
+					VALUOp = ?(instr[7:4] == 1000) 0 : 2; 
+				end
+
+			c5_vadmul:
+				begin
+					PCwrite = 0;
+					AddrSel = 0; 
+					MemRead = 0; 
+					MemWrite = 0;
+					IRload = 0;
+					R1Sel = 0;
+					MDRload = 0;
+					R1R2Load = 0;
+					ALU1 = 0;
+					ALU2 = 3'b000;
+					ALUop = 3'b000;
+					ALUOutWrite = 0;
+					RFWrite = 0;
+					RegIn = 0;
+					FlagWrite = 0;
+
+					// New Signals
+					R1Ld = 0;
+					R2Ld = 0; 
+					IR1Load = 0;
+					IR2Load = 0;
+					R2Sel = 0; 
+					VRFWrite = 1; // Write result to VRF
+					X1Load = 0; 
+					X2Load = 0; 
+					T0Ld = 0; 
+					T1Ld = 0; 
+					T2Ld = 0; 
+					T3Ld = 0; 
+					VoutSel = 0; // Select ALU output to be written to VRF
+					MemIn = 3'b100; // Not used for VADDMUL
+					VALUOp = 0; 
+				end
+
+			c3_movi:
+				begin
+					PCwrite = 0;
+					AddrSel = 0; 
+					MemRead = 0; 
+					MemWrite = 0;
+					IRload = 0;
+					R1Sel = 0;
+					MDRload = 0;
+					R1R2Load = 0;
+					ALU1 = 0; 
+					ALU2 = 3'b000; 
+					ALUop = 3'b000; 
+					ALUOutWrite = 0; 
+					RFWrite = 1; // Write to RF
+					RegIn = 0;
+					FlagWrite = 0;
+
+					// New Signals
+					R1Ld = 0;
+					R2Ld = 0; 
+					IR1Load = 0;
+					IR2Load = 0;
+					R2Sel = 0; 
+					VRFWrite = 0; 
+					X1Load = 0; 
+					X2Load = 0; 
+					T0Ld = 0; 
+					T1Ld = 0; 
+					T2Ld = 0; 
+					T3Ld = 0; 
+					VoutSel = 0; // Not used for MOVI
+					MemIn = 3'b100; // Not used for MOVI
+					VALUOp = 3'b000; // Not used for MOVI
 				end
 
 			default:	//control = 19'b0000000000000000000;
